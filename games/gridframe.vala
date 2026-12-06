@@ -212,21 +212,15 @@ public class GridFrame : Gtk.Widget
         if (for_size == -1)
             return;
 
-        Graphene.Rect bounds;
-        child.compute_bounds (this, out bounds);
-
-        int xpadding = (int) bounds.get_width () - child.get_width ();
-        int ypadding = (int) bounds.get_height () - child.get_height ();
-
         if (orientation == Gtk.Orientation.VERTICAL)
         {
-            int size = (for_size - xpadding) / _xmult;
-            natural = int.max (size * _ymult + ypadding, natural);
+            int size = for_size / _xmult;
+            natural = int.max (size * _ymult, natural);
         }
         else
         {
-            int size = (for_size - ypadding) / _ymult;
-            natural = int.max (size * _xmult + xpadding, natural);
+            int size = for_size / _ymult;
+            natural = int.max (size * _xmult, natural);
         }
     }
 
