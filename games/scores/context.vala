@@ -337,19 +337,8 @@ public class Context : Object
         var action = AddScoreAction.NONE;
         if (high_score_added && game_window != null)
         {
-            var dialog = new Dialog (this, category_type, style, score, category, icon_name, score_type);
-            dialog.close_attempt.connect (() => add_score_full.callback ());
-            dialog.trigger_close.connect (() => {
-                dialog.force_close ();
-                add_score_full.callback ();
-            });
-            dialog.present (game_window);
-            if (show_action_buttons)
-                dialog.add_bottom_buttons ();
-
-            yield;
-
-            action = dialog.action;
+            var dialog = new NewScoreDialog (this, category_type, style, score, category, show_action_buttons);
+            action = yield dialog.choose_action (game_window, cancellable);
         }
 
         yield save_score_to_file (score, category, cancellable);
@@ -443,7 +432,7 @@ public class Context : Object
         if (selected_category == null || !scores_per_category.contains (selected_category))
             selected_category = current_category;
 
-        var dialog = new Dialog (this, category_type, style, null, selected_category, icon_name, score_type);
+        var dialog = new Dialog (this, category_type, style, selected_category, icon_name, score_type);
         dialog.closed.connect (() => dialog_closed ());
         dialog.present (game_window);
     }
