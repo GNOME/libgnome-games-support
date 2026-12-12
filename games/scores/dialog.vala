@@ -225,6 +225,38 @@ private class Dialog : Adw.Dialog
         foreach (var score in best_n_scores)
             score_model.append (score);
 
+        /* Figure out how wide the score column should be */
+        long largest_number;
+
+        if (scores_style == Style.POINTS_GREATER_IS_BETTER || scores_style == Style.TIME_GREATER_IS_BETTER)
+            largest_number = best_n_scores[0].score;
+        else
+            largest_number = best_n_scores[best_n_scores.length - 1].score;
+
+        string longest_string;
+
+        if (scores_style == Style.POINTS_GREATER_IS_BETTER || scores_style == Style.POINTS_LESS_IS_BETTER)
+        {
+            longest_string = "%'ld".printf (largest_number);
+        }
+        else
+        {
+            if (largest_number >= 60)
+                /* Make it 99s because the biggest score could have single digit seconds. */
+                longest_string = "%ldm 99s".printf (largest_number / 60);
+            else
+                longest_string = "%lds".printf (largest_number);
+        }
+
+        var label = new Gtk.Inscription (null);
+        label.add_css_class ("numeric");
+        label.min_chars = longest_string.char_count ();
+
+        int width;
+        label.measure (Gtk.Orientation.HORIZONTAL, -1, null, out width, null, null);
+
+        score_column.set_fixed_width (int.max (width + 24, 102)); /* Add 24 because we have 12px padding on each side */
+
         score_view.scroll_to (0, null, Gtk.ListScrollFlags.NONE, null);
         active_category = category;
     }
@@ -237,15 +269,13 @@ private class Dialog : Adw.Dialog
         score_view.append_column (rank_column);
         score_view.append_column (score_column);
         score_view.append_column (player_column);
-        score_column.set_expand (true);
-        score_column.set_fixed_width (0);
         player_column.set_expand (true);
-        player_column.set_fixed_width (0);
+        player_column.set_fixed_width (180);
 
         score_model = new ListStore (typeof (Score));
         var sort_model = new Gtk.SortListModel (score_model, score_view.sorter);
         score_view.model = new Gtk.NoSelection (sort_model);
-        score_view.sort_by_column (rank_column, Gtk.SortType.ASCENDING);
+        score_view.sort_by_column (rank_column, Gtk.SortType.DESCENDING);
 
         score_view.sorter.changed.connect (() => {
             /* Scroll to top when resorting */
@@ -276,8 +306,8 @@ private class Dialog : Adw.Dialog
 
             label.add_css_class ("caption");
             label.add_css_class ("numeric");
+            label.margin_start = 6;
             label.text_overflow = Gtk.InscriptionOverflow.ELLIPSIZE_END;
-            label.xalign = 0.5f;
             list_item.child = label;
         });
         factory.bind.connect ((factory, object) => {
