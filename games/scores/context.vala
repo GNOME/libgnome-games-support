@@ -312,7 +312,7 @@ public class Context : Object
     }
 
     /**
-     * Adds extra info to the score, and optionally, some buttons to the bottom of the dialog that aid the flow of a game.
+     * ``extra info`` is an optional __translated__ string with extra information
      *
      * ``show_action_buttons`` specifies if 'New Game' and 'Quit' buttons should be shown on the dialog
      *
@@ -337,7 +337,7 @@ public class Context : Object
         var action = AddScoreAction.NONE;
         if (high_score_added && game_window != null)
         {
-            var dialog = new Dialog (this, category_type, style, score, current_category, icon_name, score_type);
+            var dialog = new Dialog (this, category_type, style, score, category, icon_name, score_type);
             dialog.close_attempt.connect (() => add_score_full.callback ());
             dialog.trigger_close.connect (() => {
                 dialog.force_close ();
