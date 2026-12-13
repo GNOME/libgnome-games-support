@@ -323,7 +323,7 @@ private class Dialog : Adw.Dialog
         else
             sorter.append (new Gtk.CustomSorter ((CompareDataFunc<Score>) Score.rank_less_sorter));
 
-        rank_column = new Gtk.ColumnViewColumn ("Rank", factory);
+        rank_column = new Gtk.ColumnViewColumn (_("Rank"), factory);
         rank_column.sorter = sorter;
     }
 
