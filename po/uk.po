@@ -7,8 +7,8 @@ msgstr ""
 "Project-Id-Version: 1.0\n"
 "Report-Msgid-Bugs-To: https://gitlab.gnome.org/GNOME/libgnome-games-support/i"
 "ssues\n"
-"POT-Creation-Date: 2026-08-22 04:16+0000\n"
-"PO-Revision-Date: 2026-08-22 19:13+0300\n"
+"POT-Creation-Date: 2026-12-13 20:35+0000\n"
+"PO-Revision-Date: 2026-12-16 21:45+0200\n"
 "Last-Translator: Yuri Chornoivan <yurchor@ukr.net>\n"
 "Language-Team: Ukrainian <trans-uk@lists.fedoraproject.org>\n"
 "Language: uk\n"
@@ -19,81 +19,105 @@ msgstr ""
 "=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Lokalize 25.12.1\n"
 
-#: games/appearance-group.vala:154
+#: games/appearance-group.vala:144
 msgid "Appearance"
 msgstr "Вигляд"
 
 #. Empty State
-#: games/scores/dialog.vala:83
+#: games/scores/dialog.vala:84
 msgid "No scores yet"
 msgstr "Без балів поки"
 
-#: games/scores/dialog.vala:88
+#: games/scores/dialog.vala:89
 msgid "Play some games and your scores will show up here."
 msgstr "Зіграйте якусь гру і бали з'являться тут."
 
-#: games/scores/dialog.vala:97
+#: games/scores/dialog.vala:96
 msgid "Clear Scores…"
 msgstr "Вилучити усі результати…"
 
-#. Translators: %1$s is the category type, %2$s is the category (e.g. "New Score for Level: 1")
-#: games/scores/dialog.vala:118
-#, c-format
-msgid "New Score for %1$s: %2$s"
-msgstr "Новий результат для %1$s: %2$s"
-
-#: games/scores/dialog.vala:119
+#: games/scores/dialog.vala:111
 msgid "Score"
 msgstr "Бал"
 
-#. Translators: %1$s is the category type, %2$s is the category (e.g. "New Time for Level: 1")
-#: games/scores/dialog.vala:124
-#, c-format
-msgid "New Time for %1$s: %2$s"
-msgstr "Новий час для %1$s: %2$s"
-
-#: games/scores/dialog.vala:125
+#: games/scores/dialog.vala:113
 msgid "Time"
 msgstr "Час"
 
-#: games/scores/dialog.vala:134
-msgid "Congratulations!"
-msgstr "Вітаємо!"
-
 #. Translators: %1$s is the category type, %2$s is the category (e.g. "Level: 1")
-#: games/scores/dialog.vala:141 games/scores/dialog.vala:209
+#. Translators: %1$s is the score's property type, %2$s is the property (e.g. "Rank: 2")
+#: games/scores/dialog.vala:123 games/scores/dialog.vala:188
+#: games/scores/dialog.vala:540
 #, c-format
 msgid "%1$s: %2$s"
 msgstr "%1$s: %2$s"
 
-#: games/scores/dialog.vala:387
+#: games/scores/dialog.vala:293 games/scores/dialog.vala:459
+msgid "Rank"
+msgstr "Ранг"
+
+#: games/scores/dialog.vala:377
 msgid "Player"
 msgstr "Гравець"
 
-#: games/scores/dialog.vala:393
-msgid "_New Game"
-msgstr "_Нова гра"
-
-#: games/scores/dialog.vala:404
-msgid "_Quit"
-msgstr "Ви_йти"
-
-#: games/scores/dialog.vala:436
+#: games/scores/dialog.vala:383
 msgid "Clear All Scores?"
 msgstr "Вилучити усі результати?"
 
-#: games/scores/dialog.vala:437
+#: games/scores/dialog.vala:384
 msgid "This will clear every score for every layout."
 msgstr ""
 "Це призведе до вилучення усіх результатів для усіх розташувань плиток."
 
-#: games/scores/dialog.vala:440
+#: games/scores/dialog.vala:387
 msgid "_Cancel"
 msgstr "_Скасувати"
 
-#: games/scores/dialog.vala:441
+#: games/scores/dialog.vala:388
 msgid "Clear All"
 msgstr "Спорожнити все"
+
+#. Translators: %1$s is the category type, %2$s is the category (e.g. "New Score for Level: 1")
+#: games/scores/dialog.vala:428
+#, c-format
+msgid "New Score for %1$s: %2$s"
+msgstr "Новий результат для %1$s: %2$s"
+
+#: games/scores/dialog.vala:429
+#| msgid "High Scores"
+msgid "High Score"
+msgstr "Найкращий результат"
+
+#. Translators: %1$s is the category type, %2$s is the category (e.g. "New Time for Level: 1")
+#: games/scores/dialog.vala:434
+#, c-format
+msgid "New Time for %1$s: %2$s"
+msgstr "Новий час для %1$s: %2$s"
+
+#: games/scores/dialog.vala:435
+#| msgid "Best Times"
+msgid "Best Time"
+msgstr "Найкращий час"
+
+#: games/scores/dialog.vala:438
+msgid "Congratulations!"
+msgstr "Вітаємо!"
+
+#: games/scores/dialog.vala:468
+msgid "Name"
+msgstr "Ім'я"
+
+#: games/scores/dialog.vala:490
+msgid "_New Game"
+msgstr "_Нова гра"
+
+#: games/scores/dialog.vala:491 games/scores/dialog.vala:500
+msgid "_Save"
+msgstr "З_берегти"
+
+#: games/scores/dialog.vala:492
+msgid "_Quit"
+msgstr "Ви_йти"
 
 #~ msgid "New Score in"
 #~ msgstr "Нові бали у"
@@ -103,15 +127,6 @@ msgstr "Спорожнити все"
 
 #~ msgid "Done"
 #~ msgstr "Виконано"
-
-#~ msgid "High Scores"
-#~ msgstr "Найкращі результати"
-
-#~ msgid "Best Times"
-#~ msgstr "Найкращий час"
-
-#~ msgid "Rank"
-#~ msgstr "Ранг"
 
 #, c-format
 #~ msgid "%ld minute"
