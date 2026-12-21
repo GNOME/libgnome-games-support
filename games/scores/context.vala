@@ -44,11 +44,45 @@ namespace Scores {
 public delegate Category? CategoryRequestFunc (string category_key);
 
 /**
- * The style that a {@link Games.Scores.Score} uses.
+ * A column in the scores dialog.
  *
- * This tells the score dialog if it should display the scores as a time or as points.
- *
- * It also tells the score dialog if a larger or smaller score should get a higher ranking.
+ */
+public class Column : Object {
+    /**
+     * The {@link Games.Scores.Style} that the Column should use.
+     *
+     */
+    public Style style;
+
+    /**
+     * A custom header for the column (e.g. "Moves")
+     * This should be translated.
+     *
+     */
+    public string? header = null;
+
+    /**
+     * Creates a new Column.
+     *
+     */
+    public Column (Style style)
+    {
+        this.style = style;
+    }
+
+    /**
+     * Creates a new Column, with a custom header.
+     *
+     */
+    public Column.with_header (Style style, string header)
+    {
+        this.style = style;
+        this.header = header;
+    }
+}
+
+/**
+ * How to display scores for a {@link Games.Scores.Column}.
  *
  */
 public enum Style
@@ -79,10 +113,10 @@ public class Context : Object
     public string category_type { get; construct; }
 
     /**
-     * The {@link Games.Scores.Style} that the context should use.
+     * The {@link Games.Scores.Column} containing the score in the score dialog.
      *
      */
-    public Style style { get; construct; }
+    public Column scores_column { get; construct; }
 
     /**
      * The ID for the icon that will be used in the score dialog's empty screen
@@ -96,13 +130,6 @@ public class Context : Object
      *
      */
     public int max_high_scores { get; construct; }
-
-    /**
-     * Custom header for the scores column in the scores dialog (e.g. "Moves").
-     * This should be translated.
-     *
-     */
-    public string? score_type { get; construct; }
 
     private Category? current_category = null;
 
@@ -147,7 +174,7 @@ public class Context : Object
      *
      * ``category_request`` is a function that takes a category key and produces the user-facing name for it.
      *
-     * ``style changes`` the way {@link Games.Scores.Score}s are presented.
+     * ``score_column`` is the column containing the score in the score dialog.
      *
      * ``icon_name`` is the ID for your app's icon (e.g. ``org.gnome.Mines``). This defaults to ``score_directory``.
      *
@@ -159,17 +186,15 @@ public class Context : Object
     public Context (string score_directory,
                     string category_type,
                     CategoryRequestFunc category_request,
-                    Style style,
+                    Column score_column,
                     string? icon_name = null,
-                    int max_high_scores = 10,
-                    string? score_type = null)
+                    int max_high_scores = 10)
     {
         Object (score_directory: score_directory,
                 category_type: category_type,
-                style: style,
+                scores_column: scores_column,
                 icon_name: icon_name ?? score_directory,
-                max_high_scores: max_high_scores <= -1 ? int.MAX : max_high_scores,
-                score_type: score_type);
+                max_high_scores: max_high_scores <= -1 ? int.MAX : max_high_scores);
 
         /* Note: the following functionality can be performed manually by
          * calling Context.load_scores, to ensure Context is usable even if
@@ -232,7 +257,8 @@ public class Context : Object
 
         unowned var scores = scores_per_category[category];
 
-        if (style == Style.POINTS_GREATER_IS_BETTER || style == Style.TIME_GREATER_IS_BETTER)
+        if (scores_column.style == Style.POINTS_GREATER_IS_BETTER ||
+            scores_column.style == Style.TIME_GREATER_IS_BETTER)
             scores_per_category[category].sort (Score.score_greater_sorter);
         else
             scores_per_category[category].sort (Score.score_less_sorter);
@@ -262,7 +288,8 @@ public class Context : Object
 
         var lowest = best_scores[max_high_scores - 1].score;
 
-        if (style == Style.POINTS_LESS_IS_BETTER || style == Style.TIME_LESS_IS_BETTER)
+        if (scores_column.style == Style.POINTS_LESS_IS_BETTER ||
+            scores_column.style == Style.TIME_LESS_IS_BETTER)
             return score_value < lowest;
 
         return score_value > lowest;
@@ -337,7 +364,7 @@ public class Context : Object
         var action = AddScoreAction.NONE;
         if (high_score_added && game_window != null)
         {
-            var dialog = new NewScoreDialog (this, category_type, style, score, category, show_action_buttons);
+            var dialog = new NewScoreDialog (this, category_type, scores_column, score, category, show_action_buttons);
             action = yield dialog.choose_action (game_window, cancellable);
         }
 
@@ -432,7 +459,7 @@ public class Context : Object
         if (selected_category == null || !scores_per_category.contains (selected_category))
             selected_category = current_category;
 
-        var dialog = new Dialog (this, category_type, style, selected_category, icon_name, score_type);
+        var dialog = new Dialog (this, category_type, scores_column, selected_category, icon_name);
         dialog.closed.connect (() => dialog_closed ());
         dialog.present (game_window);
     }

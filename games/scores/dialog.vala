@@ -63,10 +63,9 @@ private class Dialog : Adw.Dialog
 
     public Dialog (Context context,
                    string category_type,
-                   Style style,
+                   Column scores_column,
                    Category? current_cat,
-                   string icon_name,
-                   string? score_type)
+                   string icon_name)
     {
         this.context = context;
         this.category_type = category_type;
@@ -97,7 +96,7 @@ private class Dialog : Adw.Dialog
         delete_button.clicked.connect (show_clear_scores_dialog);
         headerbar.pack_start (delete_button);
 
-        scores_style = style;
+        scores_style = scores_column.style;
 
         categories = context.get_categories ();
         active_category = current_cat;
@@ -107,13 +106,13 @@ private class Dialog : Adw.Dialog
         if (active_category == null)
             active_category = new Category (categories[0].key, categories[0].name);
 
-        if (scores_style == Style.POINTS_GREATER_IS_BETTER || scores_style == Style.POINTS_LESS_IS_BETTER)
+        if (scores_column.header != null)
+            this.score_type = scores_column.header;
+        else if (scores_style == Style.POINTS_GREATER_IS_BETTER ||
+                 scores_style == Style.POINTS_LESS_IS_BETTER)
             this.score_type = _("Score");
         else
             this.score_type = _("Time");
-
-        if (score_type != null)
-            this.score_type = score_type;
 
         /* Decide what the title should be */
         if (categories.length == 1)
@@ -412,7 +411,7 @@ private class NewScoreDialog : Adw.AlertDialog
 
     public NewScoreDialog (Context context,
                            string category_type,
-                           Style style,
+                           Column score_column,
                            Score new_score,
                            Category category,
                            bool action_buttons)
@@ -422,7 +421,8 @@ private class NewScoreDialog : Adw.AlertDialog
         string new_score_or_time = "";
         string best_string;
 
-        if (style == Style.POINTS_GREATER_IS_BETTER || style == Style.POINTS_LESS_IS_BETTER)
+        if (score_column.style == Style.POINTS_GREATER_IS_BETTER ||
+            score_column.style == Style.POINTS_LESS_IS_BETTER)
         {
             /* Translators: %1$s is the category type, %2$s is the category (e.g. "New Score for Level: 1") */
             new_score_or_time = _("New Score for %1$s: %2$s").printf (category_type, category.name);
@@ -459,7 +459,7 @@ private class NewScoreDialog : Adw.AlertDialog
         string properties = get_property_string (_("Rank"), new_score.rank.to_string ());
 
         var new_score_row = new Adw.ActionRow () {
-            title = get_score_string (new_score.score, style),
+            title = get_score_string (new_score.score, score_column),
             subtitle = properties,
         };
         new_score_group.add (new_score_row);
@@ -480,7 +480,7 @@ private class NewScoreDialog : Adw.AlertDialog
 
         var high_score = scores[0];
         var high_score_row = new Adw.ActionRow () {
-            title = get_score_string (high_score.score, style),
+            title = get_score_string (high_score.score, score_column),
             subtitle = high_score.user,
         };
         high_score_group.add (high_score_row);
@@ -519,9 +519,10 @@ private class NewScoreDialog : Adw.AlertDialog
         return AddScoreAction.NONE;
     }
 
-    private string get_score_string (long score, Style style)
+    private string get_score_string (long score, Column column)
     {
-        if (style == Style.POINTS_GREATER_IS_BETTER || style == Style.POINTS_LESS_IS_BETTER)
+        if (column.style == Style.POINTS_GREATER_IS_BETTER ||
+            column.style == Style.POINTS_LESS_IS_BETTER)
         {
             return "%'ld".printf (score);
         }

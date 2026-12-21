@@ -48,7 +48,7 @@ private void create_scores ()
     Context context = new Context ("libgnome-games-support-test",
                                    "Games Type",
                                    category_request,
-                                   Style.POINTS_GREATER_IS_BETTER);
+                                   new Column (Style.POINTS_GREATER_IS_BETTER));
 
     Category cat = new Category ("cat1", "cat1");
     add_score_sync (context, 101, cat);
