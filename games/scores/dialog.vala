@@ -414,7 +414,8 @@ private class NewScoreDialog : Adw.AlertDialog
                            Column score_column,
                            Score new_score,
                            Category category,
-                           bool action_buttons)
+                           bool action_buttons,
+                           ScoreTitleFormatter? formatter)
     {
         this.new_score = new_score;
 
@@ -459,7 +460,7 @@ private class NewScoreDialog : Adw.AlertDialog
         string properties = get_property_string (_("Rank"), new_score.rank.to_string ());
 
         var new_score_row = new Adw.ActionRow () {
-            title = get_score_string (new_score.score, score_column),
+            title = get_score_string (new_score.score, score_column, formatter),
             subtitle = properties,
         };
         new_score_group.add (new_score_row);
@@ -480,7 +481,7 @@ private class NewScoreDialog : Adw.AlertDialog
 
         var high_score = scores[0];
         var high_score_row = new Adw.ActionRow () {
-            title = get_score_string (high_score.score, score_column),
+            title = get_score_string (high_score.score, score_column, formatter),
             subtitle = high_score.user,
         };
         high_score_group.add (high_score_row);
@@ -519,10 +520,14 @@ private class NewScoreDialog : Adw.AlertDialog
         return AddScoreAction.NONE;
     }
 
-    private string get_score_string (long score, Column column)
+    private string get_score_string (long score, Column column, ScoreTitleFormatter? formatter)
     {
-        if (column.style == Style.POINTS_GREATER_IS_BETTER ||
-            column.style == Style.POINTS_LESS_IS_BETTER)
+        if (formatter != null)
+        {
+            return formatter (score);
+        }
+        else if (column.style == Style.POINTS_GREATER_IS_BETTER ||
+                 column.style == Style.POINTS_LESS_IS_BETTER)
         {
             return "%'ld".printf (score);
         }

@@ -44,6 +44,13 @@ namespace Scores {
 public delegate Category? CategoryRequestFunc (string category_key);
 
 /**
+ * A function that formats a score when it is used as a title.
+ * The result should be translated.
+ *
+ */
+public delegate string ScoreTitleFormatter (long score);
+
+/**
  * A column in the scores dialog.
  *
  */
@@ -334,7 +341,7 @@ public class Context : Object
     public async bool add_score (long score, Category category, Gtk.Window? game_window, Cancellable? cancellable)
         throws Error
     {
-        var result = yield add_score_full (score, category, null, game_window, false, cancellable);
+        var result = yield add_score_full (score, category, null, game_window, false, null, cancellable);
         return result.high_score_added;
     }
 
@@ -349,6 +356,7 @@ public class Context : Object
                                                 string? extra_info,
                                                 Gtk.Window? game_window,
                                                 bool show_action_buttons,
+                                                ScoreTitleFormatter? formatter,
                                                 Cancellable? cancellable) throws Error
     {
         Score score = new Score (score_value);
@@ -364,7 +372,13 @@ public class Context : Object
         var action = AddScoreAction.NONE;
         if (high_score_added && game_window != null)
         {
-            var dialog = new NewScoreDialog (this, category_type, scores_column, score, category, show_action_buttons);
+            var dialog = new NewScoreDialog (this,
+                                             category_type,
+                                             scores_column,
+                                             score,
+                                             category,
+                                             show_action_buttons,
+                                             formatter);
             action = yield dialog.choose_action (game_window, cancellable);
         }
 
