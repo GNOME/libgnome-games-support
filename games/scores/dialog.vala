@@ -43,18 +43,16 @@ private class Dialog : Adw.Dialog
     private Context context;
     private Category? active_category = null;
     private ListStore? score_model = null;
+    private Category[] categories;
 
     private Adw.ToolbarView toolbar;
     private Adw.HeaderBar headerbar;
     private Gtk.DropDown? drop_down = null;
     private Gtk.ColumnView? score_view;
-    private Gtk.ColumnViewColumn? rank_column;
     private Gtk.ColumnViewColumn? score_column;
     private Gtk.ColumnViewColumn? player_column;
-    private Category[] categories;
 
-    private Style scores_style;
-    private string? score_type;
+    private Column score_config;
     private string category_type;
 
     public AddScoreAction action { get; set; default = AddScoreAction.NONE; }
@@ -68,6 +66,7 @@ private class Dialog : Adw.Dialog
                    string icon_name)
     {
         this.context = context;
+        this.score_config = scores_column;
         this.category_type = category_type;
 
         toolbar = new Adw.ToolbarView ();
@@ -96,8 +95,6 @@ private class Dialog : Adw.Dialog
         delete_button.clicked.connect (show_clear_scores_dialog);
         headerbar.pack_start (delete_button);
 
-        scores_style = scores_column.style;
-
         categories = context.get_categories ();
         active_category = current_cat;
 
@@ -105,14 +102,6 @@ private class Dialog : Adw.Dialog
 
         if (active_category == null)
             active_category = new Category (categories[0].key, categories[0].name);
-
-        if (scores_column.header != null)
-            this.score_type = scores_column.header;
-        else if (scores_style == Style.POINTS_GREATER_IS_BETTER ||
-                 scores_style == Style.POINTS_LESS_IS_BETTER)
-            this.score_type = _("Score");
-        else
-            this.score_type = _("Time");
 
         /* Decide what the title should be */
         if (categories.length == 1)
@@ -207,14 +196,16 @@ private class Dialog : Adw.Dialog
         /* Figure out how wide the score column should be */
         long largest_number;
 
-        if (scores_style == Style.POINTS_GREATER_IS_BETTER || scores_style == Style.TIME_GREATER_IS_BETTER)
+        if (score_config.style == Style.POINTS_GREATER_IS_BETTER ||
+            score_config.style == Style.TIME_GREATER_IS_BETTER)
             largest_number = best_n_scores[0].score;
         else
             largest_number = best_n_scores[best_n_scores.length - 1].score;
 
         string longest_string;
 
-        if (scores_style == Style.POINTS_GREATER_IS_BETTER || scores_style == Style.POINTS_LESS_IS_BETTER)
+        if (score_config.style == Style.POINTS_GREATER_IS_BETTER ||
+            score_config.style == Style.POINTS_LESS_IS_BETTER)
         {
             longest_string = "%'ld".printf (largest_number);
         }
@@ -242,9 +233,9 @@ private class Dialog : Adw.Dialog
 
     private void setup_columns ()
     {
-        set_up_rank_column ();
-        set_up_score_column ();
-        set_up_player_column ();
+        var rank_column = create_rank_column (score_config.style);
+        score_column = create_score_column (score_config, rank_column.sorter);
+        player_column = create_player_column ();
         score_view.append_column (rank_column);
         score_view.append_column (score_column);
         score_view.append_column (player_column);
@@ -262,7 +253,7 @@ private class Dialog : Adw.Dialog
         });
     }
 
-    private void set_up_rank_column () {
+    private Gtk.ColumnViewColumn create_rank_column (Style style) {
         var factory = new Gtk.SignalListItemFactory ();
         var sorter = new Gtk.MultiSorter ();
 
@@ -284,16 +275,18 @@ private class Dialog : Adw.Dialog
             label.text = score.rank.to_string ();
         });
 
-        if (scores_style == Style.POINTS_GREATER_IS_BETTER || scores_style == Style.TIME_GREATER_IS_BETTER)
+        if (style == Style.POINTS_GREATER_IS_BETTER || style == Style.TIME_GREATER_IS_BETTER)
             sorter.append (new Gtk.CustomSorter ((CompareDataFunc<Score>) Score.rank_greater_sorter));
         else
             sorter.append (new Gtk.CustomSorter ((CompareDataFunc<Score>) Score.rank_less_sorter));
 
-        rank_column = new Gtk.ColumnViewColumn (_("Rank"), factory);
-        rank_column.sorter = sorter;
+        var column = new Gtk.ColumnViewColumn (_("Rank"), factory);
+        column.sorter = sorter;
+
+        return column;
     }
 
-    private void set_up_score_column () {
+    private Gtk.ColumnViewColumn create_score_column (Column config, Gtk.Sorter sorter) {
         var factory = new Gtk.SignalListItemFactory ();
 
         factory.setup.connect ((factory, object) => {
@@ -303,7 +296,7 @@ private class Dialog : Adw.Dialog
 
             list_item.child = label;
         });
-        if (scores_style == Style.POINTS_GREATER_IS_BETTER || scores_style == Style.POINTS_LESS_IS_BETTER)
+        if (config.style == Style.POINTS_GREATER_IS_BETTER || config.style == Style.POINTS_LESS_IS_BETTER)
         {
             factory.bind.connect ((factory, object) => {
                 unowned var list_item = object as Gtk.ListItem;
@@ -328,11 +321,23 @@ private class Dialog : Adw.Dialog
             });
         }
 
-        score_column = new Gtk.ColumnViewColumn (score_type, factory);
-        score_column.sorter = rank_column.sorter;
+        string header;
+
+        if (config.header != null)
+            header = config.header;
+        else if (config.style == Style.POINTS_GREATER_IS_BETTER ||
+                 config.style == Style.POINTS_LESS_IS_BETTER)
+            header = _("Score");
+        else
+            header = _("Time");
+
+        var column = new Gtk.ColumnViewColumn (header, factory);
+        column.sorter = sorter;
+
+        return column;
     }
 
-    private void set_up_player_column () {
+    private Gtk.ColumnViewColumn create_player_column () {
         var factory = new Gtk.SignalListItemFactory ();
 
         factory.setup.connect ((factory, object) => {
@@ -373,7 +378,7 @@ private class Dialog : Adw.Dialog
                                               null);
         });
 
-        player_column = new Gtk.ColumnViewColumn (_("Player"), factory);
+        return new Gtk.ColumnViewColumn (_("Player"), factory);
     }
 
     private async void show_clear_scores_dialog ()
